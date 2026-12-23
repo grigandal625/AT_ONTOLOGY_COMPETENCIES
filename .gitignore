@@ -1,0 +1,11 @@
+__pycache__/
+
+.env
+db.sqlite3
+
+__pycache__/
+*.pyc
+*.sqlite3
+staticfiles/
+
+dist/
