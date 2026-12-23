@@ -53,7 +53,7 @@ CLI-флаги: `--server-host`, `--server-port`, RabbitMQ `--url`, `--host`, `-
 При старте `python -m at_ontology_competencies` выполняются:
 1. миграции `default` (`migrate --database=default`), `ontology` (`--database=ontology`) и настроек `course_structure` в `structure`;
 2. загрузка отсутствующих стандартных моделей онтологий (`normative-types`, `applied-course-discipline-types-v20_12_2026`) из пакета `at-ontology` (`at_ontology.model_definitions.load_standard_models_if_missing()`);
-3. создание временного суперпользователя `admin` / `1=qpALzm` в служебной БД `default`, если его нет;
+3. создание суперпользователя Django по `DJANGO_SUPERUSER_*` (`createsuperuser --no-input`); если переменные не заданы — fallback-создание временного суперпользователя `admin` / `1=qpALzm` в служебной БД `default`, если его нет;
 4. запуск ASGI-сервера с lifespan-компонентом `at_queue` `ATOntologyCompetencies` (компонент кладётся в `scope["components"]`).
 
 В production миграции общей `ontology`-БД и БД `structure` должны применяться контролируемо (например, однократно при развёртывании), чтобы несколько компонентов не запускали их одновременно. Схема настроек `course_structure` обычно создаётся компонентом `F_s`.
