@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "at-ontology-competencies"
-version = "0.1.0"
+version = "0.1.1"
 description = "Component for forming the target competencies model of a course/discipline ontology"
 authors = ["grigandal625"]
 readme = "README.md"
