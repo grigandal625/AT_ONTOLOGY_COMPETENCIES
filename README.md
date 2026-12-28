@@ -66,6 +66,7 @@ CLI-флаги: `--server-host`, `--server-port`, RabbitMQ `--url`, `--host`, `-
 poetry install
 cp .env.sample .env
 poetry run python -m at_ontology_competencies
+poetry run python -m at_ontology_competencies call_command <command> [args]   # Django management-команда без запуска сервера
 poetry run python manage.py test
 poetry run python manage.py check
 poetry build
