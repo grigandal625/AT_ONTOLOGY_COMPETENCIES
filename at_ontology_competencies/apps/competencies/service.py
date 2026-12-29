@@ -10,6 +10,10 @@ from at_ontology.apps.ontology.models import Ontology
 from at_ontology.apps.ontology.models import Relationship
 from at_ontology.apps.ontology.models import Vertex
 from at_ontology.apps.ontology.models import VertexPropertyAssignment
+from at_ontology.apps.ontology_model.family import (
+    find_relationship_type_in_family,
+)
+from at_ontology.apps.ontology_model.family import find_vertex_type_in_family
 from at_ontology.apps.ontology_model.models import OntologyModel
 from at_ontology.apps.ontology_model.models import RelationshipType
 from at_ontology.apps.ontology_model.models import VertexType
@@ -121,11 +125,14 @@ async def _find_property_definition(type_obj: VertexType, field_name: str):
 
 async def _resolve_competence_types(ontology_model: OntologyModel, settings: dict):
     competence_type_name = settings["competence_type_name"]
-    competence_type = await VertexType.objects.filter(
-        ontology_model=ontology_model, name=competence_type_name
-    ).afirst()
+    competence_type = await find_vertex_type_in_family(
+        ontology_model.id, competence_type_name
+    )
     if competence_type is None:
-        raise Conflict(f"В модели онтологии отсутствует тип вершины компетенции: {competence_type_name}")
+        raise Conflict(
+            "В модели онтологии или её импортах отсутствует тип вершины "
+            f"компетенции: {competence_type_name}"
+        )
 
     code_field_name = settings["competence_code_field_name"]
     code_definition = await _find_property_definition(competence_type, code_field_name)
@@ -143,12 +150,13 @@ async def _resolve_competence_types(ontology_model: OntologyModel, settings: dic
         )
 
     hierarchy_type_name = settings["competence_hierarchy_relationship_type_name"]
-    hierarchy_type = await RelationshipType.objects.filter(
-        ontology_model=ontology_model, name=hierarchy_type_name
-    ).afirst()
+    hierarchy_type = await find_relationship_type_in_family(
+        ontology_model.id, hierarchy_type_name
+    )
     if hierarchy_type is None:
         raise Conflict(
-            f"В модели онтологии отсутствует тип иерархической связи компетенций: {hierarchy_type_name}"
+            "В модели онтологии или её импортах отсутствует тип иерархической "
+            f"связи компетенций: {hierarchy_type_name}"
         )
     return competence_type, code_definition, description_definition, hierarchy_type
 
